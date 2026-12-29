@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#3a2014"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Ricorrenze"><meta name="apple-mobile-web-app-status-bar-style" content="black">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#1b120d);--ink:light-dark(#2b1a11,#f6ece4);--mut:light-dark(#6d574a,#c0a898);--line:light-dark(#e2d6cd,#46332a);--field:light-dark(#f4ece6,#2a1c15);--brown:#4a2a1a;--acc:light-dark(#a3283c,#ff9aa5);--btn:light-dark(#4a2a1a,#f2dccb);--btnink:light-dark(#fff,#2b1a11)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b120d);--ink:light-dark(#2b1a11,#f6ece4);--mut:light-dark(#6d574a,#c0a898);--line:light-dark(#e2d6cd,#46332a);--field:light-dark(#f4ece6,#2a1c15);--brown:#4a2a1a;--acc:light-dark(#a3283c,#ff9aa5);--btn:light-dark(#4a2a1a,#f2dccb);--btnink:light-dark(#fff,#2b1a11);--sec:light-dark(#1f5a8a,#8cc4f0);--rel:light-dark(#9a5410,#f0b36a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,sans-serif;overflow-x:clip}
@@ -30,7 +30,7 @@ header h1{font-size:22px;font-weight:500}
 .day b{font:700 clamp(96px,24vw,150px)/.8 Georgia,serif}
 .day span{font:500 clamp(26px,6vw,40px)/1.1 Georgia,serif}.day small{display:block;font:17px/1.4 sans-serif;margin-top:6px}
 #pick{position:absolute;inset:-8px;width:calc(100% + 16px);height:calc(100% + 16px);opacity:0;cursor:pointer;-webkit-appearance:none;appearance:none}.day:focus-within{outline:3px solid #fff;outline-offset:8px}.day i{font:20px/1 system-ui;margin-left:8px}
-header button{border-color:#fff;color:#fff;background:#3a2014}header :focus-visible{outline-color:#fff}
+header button{border-color:#fff;color:#fff;background:#3a2014}header #today{background:#fff;color:#3a2014;font-weight:700}header :focus-visible{outline-color:#fff}
 nav{border-bottom:1px solid var(--line)}nav .in{display:flex;gap:4px;overflow-x:auto}
 nav button{border:0;border-radius:0;border-bottom:4px solid transparent;padding-inline:12px;flex:none}nav [aria-current=page]{border-color:var(--acc);font-weight:700}
 </style>
@@ -45,7 +45,7 @@ nav button{border:0;border-radius:0;border-bottom:4px solid transparent;padding-
 <style>
 #msg{background:var(--field);border-radius:8px;padding:12px 16px;margin-bottom:22px}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:36px 48px}
-.two h2{padding-bottom:10px;border-bottom:3px solid var(--ink)}.two h3{margin:22px 0 2px}
+.two h2{padding-bottom:10px;border-bottom:3px solid var(--ink)}.two h2.sec{color:var(--sec)}.two h2.rel{color:var(--rel)}.two h3{margin:22px 0 2px}
 ul{list-style:none;margin:0;padding:0}li{padding:14px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;align-items:baseline}
 .jub{display:inline-block;margin-top:6px;padding:2px 10px;border-radius:6px;background:var(--acc);color:var(--bg);font-weight:700}
 li strong{font:700 22px/1.2 Georgia,serif;display:block;overflow-wrap:anywhere}.cr{font-size:.8em;font-weight:500;color:var(--mut);vertical-align:.12em}li .age{flex:none;text-align:right;max-width:42%;line-height:1.25}li .age b{font-size:24px;color:var(--acc)}
@@ -90,10 +90,22 @@ const G='domenica lunedì martedì mercoledì giovedì venerdì sabato'.split(' 
 const K={s:'Secolare',m:'Suora',p:'Padre o frate'};
 const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 // archivio locale: IndexedDB di questo dispositivo, nessun server
-const idb=()=>new Promise((ok,no)=>{const q=indexedDB.open('compleanni-carmelo',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
-async function store(){const D=await idb(),run=(mode,f)=>new Promise((ok,no)=>{const t=D.transaction('kv',mode),q=f(t.objectStore('kv'));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error)});let cb;
+const idb=()=>new Promise((ok,no)=>{const q=indexedDB.open('ricorrenze-carmelo',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+// vecchio nome dell'archivio: serve solo a trasferire i dati e a leggere le copie salvate prima
+const OLD='compleanni-carmelo';
+const oldDb=()=>new Promise((ok,no)=>{let nuovo=false;const q=indexedDB.open(OLD);q.onupgradeneeded=()=>{nuovo=true;q.transaction.abort()};q.onsuccess=()=>ok(q.result);q.onerror=()=>nuovo?ok(null):no(q.error)});
+const tx=(D,mode,f)=>new Promise((ok,no)=>{const t=D.transaction('kv',mode),q=f(t.objectStore('kv'));t.oncomplete=()=>ok(q?.result);t.onerror=t.onabort=()=>no(t.error)});
+async function dropOld(O){O??=await oldDb();if(!O)return;if(O.objectStoreNames.contains('kv'))await tx(O,'readwrite',o=>o.clear());O.close();indexedDB.deleteDatabase(OLD)}
+// copia tutto in un'unica operazione; il vecchio archivio si svuota solo dopo che la copia è riuscita
+async function migrate(D){const some=l=>l.some(d=>d.list?.length);if(some(await tx(D,'readonly',o=>o.getAll())))return;
+ const O=await oldDb();if(!O)return;if(!O.objectStoreNames.contains('kv')){O.close();return}
+ const L=[];await tx(O,'readonly',o=>{o.openCursor().onsuccess=e=>{const c=e.target.result;if(c){L.push([c.key,c.value]);c.continue()}}});
+ if(!L.length){O.close();return}
+ await tx(D,'readwrite',o=>{o.getAll().onsuccess=e=>{const now=e.target.result;if(some(now))return;const mine=now.find(d=>d.log)?.log||[];for(const[k,v]of L)o.put(k==='log'&&mine.length?{log:[...mine,...(v.log||[])].sort((a,b)=>b.t-a.t).slice(0,2000)}:v,k)}});
+ const N=await tx(D,'readonly',o=>o.getAllKeys());if(L.every(x=>N.includes(x[0])))await dropOld(O).catch(()=>{});else O.close()}
+async function store(){const D=await idb();await migrate(D);const run=(mode,f)=>new Promise((ok,no)=>{const t=D.transaction('kv',mode),q=f(t.objectStore('kv'));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error)});let cb;
  const all=()=>run('readonly',o=>o.getAll()).then(l=>{logs=l.find(d=>d.log)?.log||[];cb?.(l.flatMap(d=>d.list||[]))});
- return{get:k=>run('readonly',o=>o.get(k)),put:async L=>{await run('readwrite',o=>{let q;for(const[k,v]of L)q=o.put(v,k);return q});await all()},clear:async()=>{await run('readwrite',o=>o.clear());await all()},watch:f=>{cb=f;return all()}}}
+ return{get:k=>run('readonly',o=>o.get(k)),put:async L=>{await run('readwrite',o=>{let q;for(const[k,v]of L)q=o.put(v,k);return q});await all()},clear:async()=>{await dropOld();await run('readwrite',o=>o.clear());await all()},watch:f=>{cb=f;return all()}}}
 let adm=false,mode='',code='',bad=0,until=0,logs=[];
 let db=null,people=[],demo=false,loaded=false,view='oggi',off=0,shown=100,edit=null,sheet=null,undoOps=null,tt;
 const leap=y=>new Date(y,1,29).getMonth()===1;
@@ -121,11 +133,11 @@ const occ=t=>people.flatMap(p=>(p.x?[['x',p.m]]:p.k==='s'?[['b',p.b]]:[['b',p.b]
 const byName=(a,b)=>'bovx'.indexOf(a.e)-'bovx'.indexOf(b.e)||name(a.p).localeCompare(name(b.p),'it');
 const jub=o=>(o.e==='o'||o.e==='v')&&[25,50,60,70,75].includes(o.n);
 const lab=o=>({b:'compleanno',o:'di sacerdozio',v:'di professione solenne',x:'dalla nascita al cielo'})[o.e];
-function li(o,t){const p=o.p,x=[sub(p),o.d.m===2&&o.d.d===29&&t.getDate()===28?'ricorre il 29 febbraio':'',p.x?[p.b?.y,p.m?.y].filter(Boolean).join(' – '):''].filter(Boolean).join(' · ');
- return`<li><div><strong>${nm(p)}</strong><span class="mut">${E(x)}</span></div><span class="age">${o.n>0?`<b>${o.n}</b> ${o.n===1?'anno':'anni'}<br>`:''}${lab(o)}${jub(o)?'<br><span class="jub">Giubileo</span>':''}</span></li>`}
-function group(l,t,title){return l.length?(title?`<h3>${title}</h3>`:'')+`<ul>${l.map(o=>li(o,t)).join('')}</ul>`:''}
+function li(o,t,nolab){const p=o.p,x=[sub(p),o.d.m===2&&o.d.d===29&&t.getDate()===28?'ricorre il 29 febbraio':'',p.x?[p.b?.y,p.m?.y].filter(Boolean).join(' – '):''].filter(Boolean).join(' · ');
+ return`<li><div><strong>${nm(p)}</strong><span class="mut">${E(x)}</span></div><span class="age">${o.n>0?`<b>${o.n}</b> ${o.n===1?'anno':'anni'}${nolab?'':'<br>'}`:''}${nolab?'':lab(o)}${jub(o)?'<br><span class="jub">Giubileo</span>':''}</span></li>`}
+function group(l,t,title,nolab){return l.length?(title?`<h3>${title}</h3>`:'')+`<ul>${l.map(o=>li(o,t,nolab)).join('')}</ul>`:''}
 function col(title,l,t,rel){const v=l.filter(o=>!o.p.x),x=l.filter(o=>o.p.x);
- return`<div><h2>${title}</h2>${!l.length?'<p class="none">Nessuna ricorrenza.</p>':rel?group(v.filter(o=>o.p.k==='m'),t,'Suore')+group(v.filter(o=>o.p.k==='p'),t,'Padri e frati'):group(v,t)}${group(x,t,'Nascita al cielo')}</div>`}
+ return`<div><h2 class="${rel?'rel':'sec'}">${title}</h2>${!l.length?'<p class="none">Nessuna ricorrenza.</p>':rel?group(v.filter(o=>o.p.k==='m'),t,'Suore')+group(v.filter(o=>o.p.k==='p'),t,'Padri e frati'):group(v,t)}${group(x,t,'Nascita al cielo',true)}</div>`}
 function draw(){
  const t=day(off);$('dn').textContent=t.getDate();
  $('dt').innerHTML=`${M[t.getMonth()]}<i aria-hidden="true">▾</i><small>${G[t.getDay()]}, ${t.getFullYear()}${off===0?' · oggi':''}</small>`;
@@ -218,7 +230,7 @@ async function xlsx(buf){const v=new DataView(buf),u=new Uint8Array(buf),T=new T
    l[j]=k==='s'?S[+w]??'':k==='inlineStr'?tx(c):k==='str'||k==='d'||w===''?w:+w});return Array.from(l,x=>x??'')})}})}
 // copia di sicurezza
 const D1=b=>{if(!b||typeof b!=='object')return null;const y=Number.isInteger(b.y)?b.y:null;return b.m?valid(y,+b.m,+b.d):y?{y,m:null,d:null}:null},st=x=>typeof x==='string'?x.slice(0,300):'';
-function restore(t){let j;try{j=JSON.parse(t)}catch{throw Error('la copia è danneggiata')}if(j?.app!=='compleanni-carmelo'||!Array.isArray(j.list))throw Error('non è una copia di questa app');
+function restore(t){let j;try{j=JSON.parse(t)}catch{throw Error('la copia è danneggiata')}if(!['ricorrenze-carmelo',OLD].includes(j?.app)||!Array.isArray(j.list))throw Error('non è una copia di questa app');
  const seen=new Set();return j.list.filter(p=>p&&typeof p==='object').map(p=>{let id=st(p.id)||uid();if(seen.has(id))id=uid();seen.add(id);return{id,c:st(p.c),n:st(p.n),r:st(p.r),k:K[p.k]?p.k:'s',b:D1(p.b),o:D1(p.o),v:D1(p.v),l:st(p.l),x:!!p.x,m:D1(p.m)}}).filter(p=>p.c||p.n||p.r)}
 $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('shs')?.remove();sheet=null;$('map').innerHTML='<p>Lettura del file…</p>';
  try{const b=await f.arrayBuffer(),dec=()=>{try{return new TextDecoder('utf-8',{fatal:true}).decode(b)}catch{return new TextDecoder('windows-1252').decode(b)}},h=new Uint8Array(b,0,Math.min(2,b.byteLength));
@@ -230,7 +242,7 @@ $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('shs')?.re
    $('dores').onclick=async()=>{if(demo){demo=false;people=[]}if(await save(L,people,L.length+' persone caricate')){if(RL.length){const o=(await db.get('log'))?.log||[],k=new Set(o.map(e=>e.t+e.a));await db.put([['log',{log:[...o,...RL.filter(e=>!k.has(e.t+e.a))].sort((a,b)=>b.t-a.t).slice(0,2000)}]])}$('map').innerHTML='';$('file').value='';note('');view='oggi';off=0;draw()}}}
  }catch(x){$('map').innerHTML=`<p>Non riesco a leggere il file: ${E(x?.message)}. Prova a salvarlo come .xlsx o CSV.</p>`}};
 $('exp').onclick=async()=>{if(!people.length||demo)return toast('Non ci sono dati da salvare');
- const t=day(0),nm=`ricorrenze-dati-${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}.json`,f=new File([JSON.stringify({app:'compleanni-carmelo',v:1,list:people,log:logs})],nm,{type:'application/json'});
+ const t=day(0),nm=`ricorrenze-dati-${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}.json`,f=new File([JSON.stringify({app:'ricorrenze-carmelo',v:1,list:people,log:logs})],nm,{type:'application/json'});
  const ok=()=>{try{localStorage.setItem('copia',fd({y:t.getFullYear(),m:t.getMonth()+1,d:t.getDate()}))}catch{}lastCopy()};
  if(/iPhone|iPad|Android/.test(navigator.userAgent)&&navigator.canShare?.({files:[f]}))try{await navigator.share({files:[f]});return ok()}catch(e){if(e.name==='AbortError')return}
  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=nm;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);ok()};
