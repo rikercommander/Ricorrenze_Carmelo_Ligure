@@ -54,7 +54,7 @@ li strong{font:700 22px/1.2 Georgia,serif;display:block;overflow-wrap:anywhere}.
 </style>
 <div id="msg" role="status" hidden></div>
 <section id="v-oggi">
-<div id="empty" hidden><h2>Carica i tuoi dati</h2><p>L’app è vuota. Scegli dal telefono il file dei dati: resta salvato solo su questo dispositivo e da quel momento qui trovi le ricorrenze di ogni giorno.</p><div class="row"><button class="pri" id="goimp">Carica i dati</button><button id="demo">Prova con nomi inventati</button></div></div>
+<div id="empty" hidden><h2 class="forall">Nessun dato</h2><p class="forall">Su questo dispositivo non è ancora stato caricato l’elenco.</p><h2 class="foradm">Carica i tuoi dati</h2><p class="foradm">L’app è vuota. Scegli dal telefono il file dei dati: resta salvato solo su questo dispositivo e da quel momento qui trovi le ricorrenze di ogni giorno.</p><div class="row"><button class="pri" id="goimp">Carica i dati</button><button id="demo">Prova con nomi inventati</button></div></div>
 <div class="two" id="cols"></div>
 </section>
 <style>.bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;margin:18px 0}</style>
@@ -63,13 +63,16 @@ li strong{font:700 22px/1.2 Georgia,serif;display:block;overflow-wrap:anywhere}.
 <section id="v-elenco" hidden><div class="row" style="justify-content:space-between"><h2>Elenco</h2><button class="pri" id="add">Aggiungi persona</button></div>
 <div class="bar"><label>Cerca<input id="q" type="search" placeholder="Nome o comunità"></label><label>Categoria<select id="ec"><option value="">Tutti</option><option value="s">Secolari</option><option value="m">Suore</option><option value="p">Padri e frati</option></select></label><label>Stato<select id="es"><option value="">Tutti</option><option value="v">Viventi</option><option value="d">Defunti</option><option value="n">Senza giorno di nascita</option></select></label></div>
 <p class="mut" id="cnt"></p><ul id="elist"></ul><button id="more" hidden>Mostra altri</button></section>
-<section id="v-importa" hidden><h2>Carica i dati</h2>
+<style>body:not(.adm) #tabs [data-v=importa],body:not(.adm) #empty .row,body:not(.adm) .foradm,body.adm .forall,body.adm footer{display:none!important}footer{text-align:center;padding:0 16px max(20px,env(safe-area-inset-bottom))}footer button{border:0;color:var(--mut);font-size:15px}body:not(.adm) #add,body:not(.adm) #elist button,body:not(.adm) #v-importa>:not(#lock){display:none!important}#lock{max-width:420px}#lock label{margin-top:14px}</style>
+<section id="v-importa" hidden><form id="lock" autocomplete="off"><h2 id="lh"></h2><p id="lp" style="margin:10px 0"></p><label id="l1">PIN<input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="12"></label><label id="l2">Ripeti il PIN<input id="pin2" type="password" inputmode="numeric" autocomplete="off" maxlength="12"></label><label id="l3">Codice di recupero<input id="rec" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX" maxlength="20"></label><p id="code" style="font:700 26px/1.3 ui-monospace,monospace;background:var(--field);padding:16px;border-radius:8px;text-align:center;user-select:all;-webkit-user-select:all"></p><p id="lerr" role="alert" style="color:var(--acc);min-height:1.5em;margin:8px 0"></p><div class="row"><button class="pri" id="lok"></button><button type="button" id="cpy">Copia</button><button type="button" id="lno">Annulla</button><button type="button" id="lost">PIN dimenticato</button><button type="button" id="nuke">Non ho il codice</button></div></form>
+<div class="row" id="abar" style="margin-bottom:28px"><span class="mut" style="flex:1 1 200px">Accesso amministratore attivo</span><button id="out">Esci</button><button id="chg">Cambia PIN</button><button id="ncod">Nuovo codice di recupero</button></div><h2>Carica i dati</h2>
 <p style="margin:10px 0 18px;max-width:62ch">I dati restano solo su questo dispositivo: l’app non li invia a nessuno. Prima di salvare controlli le colonne e le righe da correggere. Chi è già presente con lo stesso nome e la stessa data non viene duplicato.</p>
 <label for="file">File dei dati (copia .json, Excel .xlsx o CSV)</label><input id="file" type="file" accept=".json,.xlsx,.csv,.tsv,.txt,application/json,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
 <details style="margin:18px 0"><summary style="padding:10px 0;cursor:pointer">Oppure incolla le righe da un foglio</summary><label for="paste">Righe, con le intestazioni in alto</label><textarea id="paste" rows="6"></textarea><button id="readp" style="margin-top:10px">Leggi le righe</button></details>
 <div id="map"></div>
-<div id="own" style="margin-top:40px;padding-top:24px;border-top:3px solid var(--ink)"><h2>Copia di sicurezza</h2><p style="margin:10px 0 16px;max-width:62ch">Se cambi telefono o cancelli i dati del browser, l’elenco si perde. Salva una copia dopo ogni modifica importante e conservala in un posto protetto: contiene tutti i nomi.</p><p class="mut" id="last" style="margin-bottom:12px"></p><div class="row"><button class="pri" id="exp">Salva una copia</button><button id="wipe">Cancella tutti i dati</button></div></div></section>
-</main>
+<div style="margin-top:40px;padding-top:24px;border-top:3px solid var(--ink)"><h2>Registro delle modifiche</h2><ul id="log" style="overflow-wrap:anywhere"></ul><button id="lmore" style="margin-top:12px" hidden>Mostra altre</button></div>
+<div id="own" style="margin-top:40px;padding-top:24px;border-top:3px solid var(--ink)"><h2>Copia di sicurezza</h2><p style="margin:10px 0 16px;max-width:62ch">Se cambi telefono o cancelli i dati del browser, l’elenco si perde. Salva una copia dopo ogni modifica importante e conservala in un posto protetto: contiene tutti i nomi e il registro.</p><p class="mut" id="last" style="margin-bottom:12px"></p><div class="row"><button class="pri" id="exp">Salva una copia</button><button id="wipe">Cancella tutti i dati</button></div></div></section>
+</main><footer><button id="admin">Admin</button></footer>
 <style>
 dialog{width:min(560px,calc(100vw - 24px));max-height:92dvh;overflow:auto;border:0;border-radius:12px;background:var(--bg);color:var(--ink);padding:22px}dialog::backdrop{background:#1b0f09b0}
 #toast{position:fixed;bottom:16px;left:16px;right:16px;max-width:560px;margin:auto;background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;z-index:5}#toast button{border-color:currentColor;flex:none}
@@ -89,8 +92,9 @@ const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLo
 // archivio locale: IndexedDB di questo dispositivo, nessun server
 const idb=()=>new Promise((ok,no)=>{const q=indexedDB.open('compleanni-carmelo',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
 async function store(){const D=await idb(),run=(mode,f)=>new Promise((ok,no)=>{const t=D.transaction('kv',mode),q=f(t.objectStore('kv'));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error)});let cb;
- const all=()=>run('readonly',o=>o.getAll()).then(l=>cb?.(l.flatMap(d=>d.list||[])));
+ const all=()=>run('readonly',o=>o.getAll()).then(l=>{logs=l.find(d=>d.log)?.log||[];cb?.(l.flatMap(d=>d.list||[]))});
  return{get:k=>run('readonly',o=>o.get(k)),put:async L=>{await run('readwrite',o=>{let q;for(const[k,v]of L)q=o.put(v,k);return q});await all()},clear:async()=>{await run('readwrite',o=>o.clear());await all()},watch:f=>{cb=f;return all()}}}
+let adm=false,mode='',code='',bad=0,until=0,logs=[];
 let db=null,people=[],demo=false,loaded=false,view='oggi',off=0,shown=100,edit=null,sheet=null,undoOps=null,tt;
 const leap=y=>new Date(y,1,29).getMonth()===1;
 const day=o=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate()+o)};
@@ -132,7 +136,7 @@ function draw(){
  $('empty').hidden=!loaded||people.length>0;$('cols').hidden=!people.length;
  const l=occ(t).sort(byName);
  $('cols').innerHTML=col('Secolari',l.filter(o=>o.p.k==='s'),t)+col('Religiosi',l.filter(o=>o.p.k!=='s'),t,true);
- if(view==='pross')drawP();if(view==='elenco')drawE()}
+ if(view==='pross')drawP();if(view==='elenco')drawE();if(view==='importa')drawLog()}
 function drawP(){const c=$('pc').value,s=$('ps').value,g=s==='g';let h='';$('ph').textContent=g?'Giubilei dei prossimi 12 mesi':'Prossimi 30 giorni';
  for(let i=1;i<=(g?365:30);i++){const t=day(i),l=occ(t).filter(o=>(!c||(c==='s')===(o.p.k==='s'))&&(!s||(g?jub(o):o.e===s))).sort(byName);
   if(l.length)h+=group(l,t,`${G[t.getDay()]} ${t.getDate()} ${M[t.getMonth()]}${g?' '+t.getFullYear():''}`)}
@@ -146,19 +150,21 @@ function note(s){$('msg').hidden=!s;$('msg').textContent=s||''}
 function toast(s,ops){undoOps=ops;const t=$('toast');t.hidden=false;t.firstElementChild.textContent=s;t.lastElementChild.textContent=ops?'Annulla':'Chiudi';clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,ops?20000:9000)}
 // archivio: un documento per mese di nascita (m00 = senza mese)
 const key=p=>'m'+String(p.b?.m||0).padStart(2,'0');
-async function commit(add,del){
+async function commit(add,del,ev){
  const ids=new Set(del.map(p=>p.id)),apply=l=>l.filter(p=>!ids.has(p.id));
  if(demo){people=[...apply(people),...add];draw();return}
+ if(!adm)throw Error('serve l’accesso amministratore');
  if(!db)throw Error('la memoria del dispositivo non è disponibile');
  const W=[];for(const k of new Set([...add.map(key),...del.map(key)])){
   const old=(await db.get(k))?.list||[],mine=add.filter(p=>key(p)===k),nw=new Set(mine.map(p=>p.id));
   W.push([k,{list:[...old.filter(p=>!ids.has(p.id)&&!nw.has(p.id)),...mine]}])}
- await db.put(W);navigator.storage?.persist?.().catch(()=>{})}
-async function save(add,del,text){try{await commit(add,del);toast(text,{add:del,del:add});return true}catch(e){toast('Non salvato: '+(e?.message||'errore'));return false}}
-$('toast').lastElementChild.onclick=async()=>{const o=undoOps;$('toast').hidden=true;if(o)try{await commit(o.add,o.del);toast('Modifica annullata')}catch(e){toast('Non annullato: '+(e?.message||'errore'))}};
+ if(ev)W.push(['log',push(await db.get('log'),ev)]);
+ if(W.length)await db.put(W);navigator.storage?.persist?.().catch(()=>{})}
+async function save(add,del,text){try{await commit(add,del,entry(add,del,text));toast(text,{add:del,del:add,text});return true}catch(e){toast('Non salvato: '+(e?.message||'errore'));return false}}
+$('toast').lastElementChild.onclick=async()=>{const o=undoOps;$('toast').hidden=true;if(o)try{await commit(o.add,o.del,{a:'Annullata l’operazione',d:o.text});toast('Modifica annullata')}catch(e){toast('Non annullato: '+(e?.message||'errore'))}};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,9);
 const F=['c','n','r','k','b','o','v','l','d','m'];
-function open(p,vals){edit=p||null;$('dh').textContent=p?'Modifica persona':'Nuova persona';$('fdel').hidden=!p;$('ferr').textContent='';
+function open(p,vals){if(!adm)return;edit=p||null;$('dh').textContent=p?'Modifica persona':'Nuova persona';$('fdel').hidden=!p;$('ferr').textContent='';
  const v=vals||{c:p?.c||'',n:p?.n||'',r:p?.r||'',k:p?.k||'s',b:fd(p?.b),o:fd(p?.o),v:fd(p?.v),l:p?.l||'',d:p?.x?'1':'',m:fd(p?.m)};F.forEach(i=>$('f-'+i).value=v[i]);$('dlg').showModal()}
 $('form').onsubmit=async e=>{e.preventDefault();const v=Object.fromEntries(F.map(i=>[i,$('f-'+i).value.trim()])),b=pdate(v.b),m=pdate(v.m),o=pdate(v.o),w=pdate(v.v);
  const er=!v.c&&!v.n&&!v.r?'Scrivi almeno un nome.':v.b&&!b?'Data di nascita non valida: usa gg/mm/aaaa.':v.m&&!m?'Data di morte non valida: usa gg/mm/aaaa.':v.o&&!o?'Data di ordinazione non valida: usa gg/mm/aaaa.':v.v&&!w?'Data di professione non valida: usa gg/mm/aaaa.':'';
@@ -220,23 +226,63 @@ $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('shs')?.re
    if(w.length>1){const l=document.createElement('label');l.id='shs';l.textContent='Foglio';l.style.margin='14px 0';const s=document.createElement('select');s.id='shsel';w.forEach((x,j)=>s.add(new Option(x.name,j)));s.onchange=()=>go(+s.value);l.append(s);$('map').before(l)}}
   else if(h[0]===0xD0)throw Error('è un vecchio .xls');
   else{const t=dec().replace(/^\ufeff/,'');if(t.trimStart()[0]!=='{'){setRows(csv(t));return}
-   const L=restore(t),had=demo?0:people.length;$('map').innerHTML=`<h3>${L.length} persone nella copia</h3><p style="margin:8px 0 14px">${had?`Sostituiranno le ${had} persone ora presenti.`:'Verranno salvate su questo dispositivo.'}</p><button class="pri" id="dores">Carica ${L.length} persone</button>`;
-   $('dores').onclick=async()=>{if(demo){demo=false;people=[]}if(await save(L,people,L.length+' persone caricate')){$('map').innerHTML='';$('file').value='';note('');view='oggi';off=0;draw()}}}
+   const L=restore(t),RL=(Array.isArray(JSON.parse(t).log)?JSON.parse(t).log:[]).filter(e=>e&&Number.isFinite(e.t)).map(e=>({t:e.t,a:st(e.a),w:st(e.w),d:typeof e.d==='string'?e.d.slice(0,2000):''})),had=demo?0:people.length;$('map').innerHTML=`<h3>${L.length} persone nella copia</h3><p style="margin:8px 0 14px">${had?`Sostituiranno le ${had} persone ora presenti.`:'Verranno salvate su questo dispositivo.'}</p><button class="pri" id="dores">Carica ${L.length} persone</button>`;
+   $('dores').onclick=async()=>{if(demo){demo=false;people=[]}if(await save(L,people,L.length+' persone caricate')){if(RL.length){const o=(await db.get('log'))?.log||[],k=new Set(o.map(e=>e.t+e.a));await db.put([['log',{log:[...o,...RL.filter(e=>!k.has(e.t+e.a))].sort((a,b)=>b.t-a.t).slice(0,2000)}]])}$('map').innerHTML='';$('file').value='';note('');view='oggi';off=0;draw()}}}
  }catch(x){$('map').innerHTML=`<p>Non riesco a leggere il file: ${E(x?.message)}. Prova a salvarlo come .xlsx o CSV.</p>`}};
 $('exp').onclick=async()=>{if(!people.length||demo)return toast('Non ci sono dati da salvare');
- const t=day(0),nm=`ricorrenze-dati-${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}.json`,f=new File([JSON.stringify({app:'compleanni-carmelo',v:1,list:people})],nm,{type:'application/json'});
+ const t=day(0),nm=`ricorrenze-dati-${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}.json`,f=new File([JSON.stringify({app:'compleanni-carmelo',v:1,list:people,log:logs})],nm,{type:'application/json'});
  const ok=()=>{try{localStorage.setItem('copia',fd({y:t.getFullYear(),m:t.getMonth()+1,d:t.getDate()}))}catch{}lastCopy()};
  if(/iPhone|iPad|Android/.test(navigator.userAgent)&&navigator.canShare?.({files:[f]}))try{await navigator.share({files:[f]});return ok()}catch(e){if(e.name==='AbortError')return}
  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=nm;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);ok()};
 const lastCopy=()=>{let x;try{x=localStorage.getItem('copia')}catch{}$('last').textContent=x?'Ultima copia: '+x:'Non hai ancora salvato una copia da questo dispositivo.'};lastCopy();
 let arm=0;$('wipe').onclick=async()=>{const b=$('wipe');if(!arm){b.textContent='Tocca ancora per cancellare tutto';arm=setTimeout(()=>{arm=0;b.textContent='Cancella tutti i dati'},6000);return}clearTimeout(arm);arm=0;b.textContent='Cancella tutti i dati';
- try{await db.clear();demo=false;note('');toast('Dati cancellati da questo dispositivo');view='oggi';draw()}catch(e){toast('Non cancellato: '+(e?.message||'errore'))}};
+ try{await db.clear();await addLog({a:'Cancellati tutti i dati'});demo=false;note('');toast('Dati cancellati da questo dispositivo');view='oggi';draw()}catch(e){toast('Non cancellato: '+(e?.message||'errore'))}};
 // comandi
 $('tabs').onclick=e=>{const v=e.target.dataset.v;if(v){view=v;draw()}};
 const mv=n=>{off=n;if(view!=='oggi')view='oggi';draw()};
 $('prev').onclick=()=>mv(off-1);$('next').onclick=()=>mv(off+1);$('today').onclick=()=>mv(0);
 $('pick').onchange=e=>{const v=e.target.value;if(!v)return mv(0);const[y,m,d]=v.split('-').map(Number);if(y<1900)return;const n=new Date();mv(Math.round((Date.UTC(y,m-1,d)-Date.UTC(n.getFullYear(),n.getMonth(),n.getDate()))/864e5))};
 $('pick').onclick=e=>{try{e.target.showPicker?.()}catch{}};
+// amministratore: PIN e codice di recupero stanno su questo dispositivo solo come impronta (PBKDF2)
+const pinGet=()=>{try{return JSON.parse(localStorage.getItem('pin'))}catch{return null}},pinSet=o=>localStorage.setItem('pin',JSON.stringify(o));
+const pinHash=async(p,salt)=>{const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveBits']);return btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(salt),iterations:300000},k,256))))};
+const salt=()=>btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16))));
+const mkCode=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(x=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x&31]).join('').match(/.{4}/g).join('-');
+// modi: create, enter, change, recover (chiede il codice), reset (nuovo PIN), code (mostra il codice)
+const now=()=>mode||(adm?'':pinGet()?'enter':'create');
+function lockUI(){const m=now(),np=['create','change','reset'].includes(m),T={create:['Crea il PIN amministratore','Scegli da 4 a 12 cifre. Servirà per caricare, aggiungere o modificare i dati su questo telefono.','Salva il PIN'],change:['Cambia PIN','Scegli da 4 a 12 cifre. Il codice di recupero resta lo stesso.','Salva il PIN'],reset:['Scegli un nuovo PIN','Da 4 a 12 cifre. I dati non sono stati toccati.','Salva il PIN'],enter:['Accesso amministratore','Inserisci il PIN per caricare, aggiungere o modificare i dati.','Entra'],recover:['Recupera il PIN','Scrivi il codice di recupero che hai conservato. I dati non verranno cancellati.','Continua'],code:['Codice di recupero','Se dimentichi il PIN, questo codice ti permette di sceglierne uno nuovo senza perdere i dati. Conservalo fuori da questo telefono: non verrà più mostrato.','L’ho conservato']}[m]||['','',''];
+ document.body.classList.toggle('adm',!m);$('lock').hidden=!m;$('lh').textContent=T[0];$('lp').textContent=T[1];$('lok').textContent=T[2];
+ $('l1').hidden=!np&&m!=='enter';$('l2').hidden=!np;$('l3').hidden=m!=='recover';$('code').hidden=$('cpy').hidden=m!=='code';$('code').textContent=m==='code'?code:'';
+ $('lno').hidden=!(m==='change'||m==='recover'||m==='code'&&adm);$('lost').hidden=m!=='enter';$('nuke').hidden=m!=='recover';$('lerr').textContent='';$('pin').value=$('pin2').value=$('rec').value=''}
+const go=m=>{mode=m;if(m==='code')code=mkCode();lockUI()};
+const lock=()=>{adm=false;code='';$('toast').hidden=true;undoOps=null;$('map').innerHTML='';$('shs')?.remove();sheet=null;$('file').value='';$('paste').value='';$('log').innerHTML='';go('')};
+let busy=false;$('lock').onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;try{await submit()}catch(x){$('lerr').textContent='Non riuscito: '+(x?.message||'errore')}finally{busy=false}};
+async function submit(){const er=t=>{$('lerr').textContent=t},m=now(),has=pinGet(),p=$('pin').value;
+ const wait=()=>Date.now()<until&&(er('Troppi tentativi: riprova tra '+Math.ceil((until-Date.now())/1000)+' secondi.'),true),miss=t=>{if(++bad>=5){bad=0;until=Date.now()+60000}er(t)};
+ if(m==='code'){const rs=salt();pinSet({...has,rs,r:await pinHash(code.replace(/-/g,''),rs)});code='';adm=true;go('');draw();await addLog({a:'Creato un codice di recupero'});return}
+ if(m==='recover'){if(wait())return;if(!has?.r)return er('Su questo telefono non è mai stato creato un codice di recupero.');if(await pinHash($('rec').value.toUpperCase().replace(/[^A-Z0-9]/g,''),has.rs)!==has.r)return miss('Codice errato.');bad=0;return go('reset')}
+ if(m==='enter'){if(wait())return;if(await pinHash(p,has.s)!==has.h){$('pin').value='';return miss('PIN errato.')}bad=0;if(!has.r)return go('code');adm=true;go('');return draw()}
+ if(!/^\d{4,12}$/.test(p))return er('Usa solo cifre, da 4 a 12.');if(p!==$('pin2').value)return er('I due PIN non coincidono.');
+ const s=salt(),h=await pinHash(p,s);if(m==='change'){pinSet({...has,s,h});go('');toast('PIN cambiato');return addLog({a:'PIN cambiato'})}
+ pinSet({s,h});if(m==='reset')await addLog({a:'PIN reimpostato con il codice di recupero'});go('code')}
+$('cpy').onclick=async()=>{try{await navigator.clipboard.writeText(code);$('lerr').textContent='Copiato: incollalo in un posto sicuro.'}catch{$('lerr').textContent='Copia non riuscita: trascrivilo a mano.'}};
+$('out').onclick=()=>{lock();view='oggi';draw()};$('admin').onclick=()=>{view='importa';draw();scrollTo(0,0);if(!mode)$('pin').focus()};
+$('chg').onclick=()=>{go('change');$('pin').focus()};$('ncod').onclick=()=>go('code');$('lno').onclick=()=>go('');$('lost').onclick=()=>{go('recover');$('rec').focus()};
+let la=0;$('nuke').onclick=async()=>{const b=$('nuke');if(!la){$('lerr').textContent='Senza codice il PIN non si recupera: verranno cancellati PIN, dati e registro da questo telefono. Poi ricarichi la tua copia.';b.textContent='Conferma: cancella tutto';la=setTimeout(()=>{la=0;b.textContent='Non ho il codice';$('lerr').textContent=''},10000);return}
+ clearTimeout(la);la=0;b.textContent='Non ho il codice';try{await db.clear();localStorage.removeItem('pin');lock();view='oggi';draw();toast('PIN e dati cancellati da questo telefono')}catch(e){toast('Non cancellato: '+(e?.message||'errore'))}};
+let hid=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)hid=Date.now();else if(adm&&!mode&&hid&&Date.now()-hid>300000&&!$('dlg').open){lock();if(view==='importa')view='oggi';draw()}});
+// registro delle modifiche
+const LF={c:'cognome',n:'nome',r:'nome in religione',k:'categoria',b:'nascita',o:'ordinazione',v:'professione solenne',l:'comunità',x:'stato',m:'morte'};
+const show=(p,k)=>k==='k'?K[p.k]:k==='x'?(p.x?'defunto':'vivente'):'bovm'.includes(k)?fd(p[k])||'vuoto':p[k]||'vuoto';
+function entry(add,del,text){const A=add[0],D=del[0];
+ if(add.length===1&&del.length===1&&A.id===D.id){const d=Object.keys(LF).filter(k=>show(A,k)!==show(D,k)).map(k=>`${LF[k]}: ${show(D,k)} → ${show(A,k)}`);return d.length?{a:'Modificato',w:name(A),d:d.join('; ')}:null}
+ if(add.length===1&&!del.length)return{a:'Aggiunto',w:name(A),d:[K[A.k],fd(A.b),A.l].filter(Boolean).join(' · ')};
+ if(del.length===1&&!add.length)return{a:'Eliminato',w:name(D),d:[K[D.k],fd(D.b),D.l].filter(Boolean).join(' · ')};
+ return{a:text,d:del.length?`sostituite ${del.length} persone`:''}}
+const push=(old,e)=>({log:[{...e,t:Date.now()},...(old?.log||[])].slice(0,2000)});
+async function addLog(e){if(db)await db.put([['log',push(await db.get('log'),e)]])}
+let logN=30;function drawLog(){if(!adm||mode)return;$('log').innerHTML=logs.slice(0,logN).map(e=>`<li><div><b>${E(e.a)}${e.w?': '+E(e.w):''}</b>${e.d?`<br>${E(e.d)}`:''}<br><span class="mut">${E(new Date(e.t).toLocaleString('it-IT',{dateStyle:'short',timeStyle:'short'}))}</span></div></li>`).join('')||'<li class="mut">Nessuna modifica registrata.</li>';$('lmore').hidden=logs.length<=logN}
+$('lmore').onclick=()=>{logN+=50;drawLog()};lockUI();
 $('goimp').onclick=()=>{view='importa';draw()};
 $('pc').onchange=$('ps').onchange=drawP;$('ec').onchange=$('es').onchange=$('q').oninput=()=>{shown=100;drawE()};
 $('more').onclick=()=>{shown+=100;drawE()};$('add').onclick=()=>open();
