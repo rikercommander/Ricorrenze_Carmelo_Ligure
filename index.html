@@ -58,12 +58,12 @@ li strong{font:700 22px/1.2 Georgia,serif;display:block;overflow-wrap:anywhere}.
 <div class="two" id="cols"></div>
 </section>
 <style>.bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;margin:18px 0}</style>
-<section id="v-pross" hidden><h2 id="ph">Prossimi 30 giorni</h2>
+<section id="v-pross" hidden><h2 id="ph">Prossimi 7 giorni</h2>
 <div class="bar"><label>Categoria<select id="pc"><option value="">Tutti</option><option value="s">Secolari</option><option value="r">Religiosi</option></select></label><label>Ricorrenza<select id="ps"><option value="">Tutte</option><option value="b">Compleanni</option><option value="o">Ordinazioni sacerdotali</option><option value="v">Professioni solenni</option><option value="x">Nascita al cielo</option><option value="g">Giubilei, 12 mesi</option></select></label></div><div id="plist"></div></section>
 <section id="v-elenco" hidden><div class="row" style="justify-content:space-between"><h2>Elenco</h2><button class="pri" id="add">Aggiungi persona</button></div>
 <div class="bar"><label>Cerca<input id="q" type="search" placeholder="Nome o comunità"></label><label>Categoria<select id="ec"><option value="">Tutti</option><option value="s">Secolari</option><option value="m">Suore</option><option value="p">Padri e frati</option></select></label><label>Stato<select id="es"><option value="">Tutti</option><option value="v">Viventi</option><option value="d">Defunti</option><option value="n">Senza giorno di nascita</option></select></label></div>
 <p class="mut" id="cnt"></p><ul id="elist"></ul><button id="more" hidden>Mostra altri</button></section>
-<style>body:not(.adm) #tabs [data-v=importa],body:not(.adm) #empty .row,body:not(.adm) .foradm,body.adm .forall,body.adm footer{display:none!important}footer{text-align:center;padding:0 16px max(20px,env(safe-area-inset-bottom))}footer button{border:0;color:var(--mut);font-size:15px}body:not(.adm) #add,body:not(.adm) #elist button,body:not(.adm) #v-importa>:not(#lock){display:none!important}#lock{max-width:420px}#lock label{margin-top:14px}</style>
+<style>body:not(.adm) #tabs [data-v=importa],body:not(.adm) #tabs [data-v=elenco],body:not(.adm) #empty .row,body:not(.adm) .foradm,body.adm .forall,body.adm footer{display:none!important}footer{text-align:center;padding:0 16px max(20px,env(safe-area-inset-bottom))}footer button{border:0;color:var(--mut);font-size:15px}body:not(.adm) #add,body:not(.adm) #elist button,body:not(.adm) #v-importa>:not(#lock){display:none!important}#lock{max-width:420px}#lock label{margin-top:14px}</style>
 <section id="v-importa" hidden><form id="lock" autocomplete="off"><h2 id="lh"></h2><p id="lp" style="margin:10px 0"></p><label id="l1">PIN<input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="12"></label><label id="l2">Ripeti il PIN<input id="pin2" type="password" inputmode="numeric" autocomplete="off" maxlength="12"></label><label id="l3">Codice di recupero<input id="rec" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX" maxlength="20"></label><p id="code" style="font:700 26px/1.3 ui-monospace,monospace;background:var(--field);padding:16px;border-radius:8px;text-align:center;user-select:all;-webkit-user-select:all"></p><p id="lerr" role="alert" style="color:var(--acc);min-height:1.5em;margin:8px 0"></p><div class="row"><button class="pri" id="lok"></button><button type="button" id="cpy">Copia</button><button type="button" id="lno">Annulla</button><button type="button" id="lost">PIN dimenticato</button><button type="button" id="nuke">Non ho il codice</button></div></form>
 <div class="row" id="abar" style="margin-bottom:28px"><span class="mut" style="flex:1 1 200px">Accesso amministratore attivo</span><button id="out">Esci</button><button id="chg">Cambia PIN</button><button id="ncod">Nuovo codice di recupero</button></div><h2>Carica i dati</h2>
 <p style="margin:10px 0 18px;max-width:62ch">I dati restano solo su questo dispositivo: l’app non li invia a nessuno. Prima di salvare controlli le colonne e le righe da correggere. Chi è già presente con lo stesso nome e la stessa data non viene duplicato.</p>
@@ -88,6 +88,8 @@ const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'
 const M='gennaio febbraio marzo aprile maggio giugno luglio agosto settembre ottobre novembre dicembre'.split(' ');
 const G='domenica lunedì martedì mercoledì giovedì venerdì sabato'.split(' ');
 const K={s:'Secolare',m:'Suora',p:'Padre o frate'};
+// chi ha la data di ordinazione è «Padre», gli altri «Frate»
+const cat=p=>p.k==='p'?(p.o?'Padre':'Frate'):K[p.k];
 const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 // archivio locale: IndexedDB di questo dispositivo, nessun server
 const idb=()=>new Promise((ok,no)=>{const q=indexedDB.open('ricorrenze-carmelo',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
@@ -139,6 +141,8 @@ function group(l,t,title,nolab){return l.length?(title?`<h3>${title}</h3>`:'')+`
 function col(title,l,t,rel){const v=l.filter(o=>!o.p.x),x=l.filter(o=>o.p.x);
  return`<div><h2 class="${rel?'rel':'sec'}">${title}</h2>${!l.length?'<p class="none">Nessuna ricorrenza.</p>':rel?group(v.filter(o=>o.p.k==='m'),t,'Suore')+group(v.filter(o=>o.p.k==='p'),t,'Padri e frati'):group(v,t)}${group(x,t,'Nascita al cielo',true)}</div>`}
 function draw(){
+ // l'elenco è riservato all'amministratore
+ if(!adm){if(view==='elenco')view='oggi';$('elist').innerHTML=$('cnt').textContent=$('q').value=''}
  const t=day(off);$('dn').textContent=t.getDate();
  $('dt').innerHTML=`${M[t.getMonth()]}<i aria-hidden="true">▾</i><small>${G[t.getDay()]}, ${t.getFullYear()}${off===0?' · oggi':''}</small>`;
  $('pick').value=[t.getFullYear(),String(t.getMonth()+1).padStart(2,'0'),String(t.getDate()).padStart(2,'0')].join('-');
@@ -149,14 +153,14 @@ function draw(){
  const l=occ(t).sort(byName);
  $('cols').innerHTML=col('Secolari',l.filter(o=>o.p.k==='s'),t)+col('Religiosi',l.filter(o=>o.p.k!=='s'),t,true);
  if(view==='pross')drawP();if(view==='elenco')drawE();if(view==='importa')drawLog()}
-function drawP(){const c=$('pc').value,s=$('ps').value,g=s==='g';let h='';$('ph').textContent=g?'Giubilei dei prossimi 12 mesi':'Prossimi 30 giorni';
- for(let i=1;i<=(g?365:30);i++){const t=day(i),l=occ(t).filter(o=>(!c||(c==='s')===(o.p.k==='s'))&&(!s||(g?jub(o):o.e===s))).sort(byName);
+function drawP(){const c=$('pc').value,s=$('ps').value,g=s==='g';let h='';$('ph').textContent=g?'Giubilei dei prossimi 12 mesi':'Prossimi 7 giorni';
+ for(let i=1;i<=(g?365:7);i++){const t=day(i),l=occ(t).filter(o=>(!c||(c==='s')===(o.p.k==='s'))&&(!s||(g?jub(o):o.e===s))).sort(byName);
   if(l.length)h+=group(l,t,`${G[t.getDay()]} ${t.getDate()} ${M[t.getMonth()]}${g?' '+t.getFullYear():''}`)}
  $('plist').innerHTML=h||'<p class="none">Nessuna ricorrenza in questo periodo.</p>'}
 function drawE(){const q=norm($('q').value).split(/\s+/),c=$('ec').value,s=$('es').value;
  const l=people.filter(p=>{const h=norm([p.c,p.n,p.r,p.l].join(' '));return q.every(w=>h.includes(w))&&(!c||p.k===c)&&(!s||(s==='v'?!p.x:s==='d'?p.x:!p.x&&!p.b?.m))}).sort((a,b)=>(a.c||name(a)).localeCompare(b.c||name(b),'it'));
  $('cnt').textContent=l.length===1?'1 persona':l.length+' persone';
- $('elist').innerHTML=l.slice(0,shown).map(p=>`<li><div><strong>${nm(p)}</strong><span class="mut">${E([K[p.k],fd(p.b)||'data mancante',p.x?'defunto':'',sub(p)].filter(Boolean).join(' · '))}</span></div><button data-e="${E(p.id)}" aria-label="Modifica ${E(name(p))}">Modifica</button></li>`).join('');
+ $('elist').innerHTML=l.slice(0,shown).map(p=>`<li><div><strong>${nm(p)}</strong><span class="mut">${E([cat(p),fd(p.b)||'data mancante',p.x?'defunto':'',sub(p)].filter(Boolean).join(' · '))}</span></div><button data-e="${E(p.id)}" aria-label="Modifica ${E(name(p))}">Modifica</button></li>`).join('');
  $('more').hidden=l.length<=shown}
 function note(s){$('msg').hidden=!s;$('msg').textContent=s||''}
 function toast(s,ops){undoOps=ops;const t=$('toast');t.hidden=false;t.firstElementChild.textContent=s;t.lastElementChild.textContent=ops?'Annulla':'Chiudi';clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,ops?20000:9000)}
@@ -211,7 +215,7 @@ const sig=p=>norm([p.c,p.n,p.r].join('|'))+fd(p.b);
 function drawMap(){const o=build(),c=k=>o.out.filter(p=>p.k===k).length;sheet.out=o.out;
  $('map').innerHTML=`<h3>Controlla le colonne</h3><div class="bar">${FI.map(f=>`<label>${f[1]}<select id="mp-${f[0]}"><option value="-1">Non presente</option>${sheet.head.map((h,i)=>`<option value="${i}"${sheet.m[f[0]]===i?' selected':''}>${E(h)}</option>`).join('')}</select></label>`).join('')}<label>Se la categoria manca<select id="mp-def">${Object.keys(K).map(k=>`<option value="${k}"${sheet.def===k?' selected':''}>${K[k]}</option>`).join('')}</select></label></div>
  <p><b>${o.out.length} persone da importare</b>: ${c('s')} secolari, ${c('m')} suore, ${c('p')} padri e frati, di cui ${o.out.filter(p=>p.x).length} defunti.${o.dup?` ${o.dup} già presenti o ripetute, saltate.`:''}${o.nk?` ${o.nk} righe senza categoria riconosciuta: uso «${K[sheet.def]}».`:''}</p>
- <ul>${o.out.slice(0,4).map(p=>`<li><div><strong>${nm(p)}</strong><span class="mut">${E([K[p.k],fd(p.b)||'data mancante',p.x?'defunto':''].filter(Boolean).join(' · '))}</span></div></li>`).join('')}</ul>
+ <ul>${o.out.slice(0,4).map(p=>`<li><div><strong>${nm(p)}</strong><span class="mut">${E([cat(p),fd(p.b)||'data mancante',p.x?'defunto':''].filter(Boolean).join(' · '))}</span></div></li>`).join('')}</ul>
  ${o.bad.length?`<details style="margin:14px 0"><summary style="padding:10px 0;cursor:pointer">${o.bad.length} righe da controllare</summary>${o.bad.slice(0,200).map(b=>`<p>Riga ${b[0]}: ${E(b[1])}</p>`).join('')}</details>`:''}
  <button class="pri" id="doimp" style="margin-top:16px"${o.out.length?'':' disabled'}>Importa ${o.out.length} persone</button>`}
 $('map').onchange=e=>{const k=e.target.id.slice(3);if(k==='def')sheet.def=e.target.value;else sheet.m[k]=+e.target.value;drawMap();$(e.target.id)?.focus()};
@@ -262,7 +266,7 @@ const salt=()=>btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array
 const mkCode=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(x=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x&31]).join('').match(/.{4}/g).join('-');
 // modi: create, enter, change, recover (chiede il codice), reset (nuovo PIN), code (mostra il codice)
 const now=()=>mode||(adm?'':pinGet()?'enter':'create');
-function lockUI(){const m=now(),np=['create','change','reset'].includes(m),T={create:['Crea il PIN amministratore','Scegli da 4 a 12 cifre. Servirà per caricare, aggiungere o modificare i dati su questo telefono.','Salva il PIN'],change:['Cambia PIN','Scegli da 4 a 12 cifre. Il codice di recupero resta lo stesso.','Salva il PIN'],reset:['Scegli un nuovo PIN','Da 4 a 12 cifre. I dati non sono stati toccati.','Salva il PIN'],enter:['Accesso amministratore','Inserisci il PIN per caricare, aggiungere o modificare i dati.','Entra'],recover:['Recupera il PIN','Scrivi il codice di recupero che hai conservato. I dati non verranno cancellati.','Continua'],code:['Codice di recupero','Se dimentichi il PIN, questo codice ti permette di sceglierne uno nuovo senza perdere i dati. Conservalo fuori da questo telefono: non verrà più mostrato.','L’ho conservato']}[m]||['','',''];
+function lockUI(){const m=now(),np=['create','change','reset'].includes(m),T={create:['Crea il PIN amministratore','Scegli da 4 a 12 cifre. Servirà per vedere l’elenco e per caricare, aggiungere o modificare i dati su questo telefono.','Salva il PIN'],change:['Cambia PIN','Scegli da 4 a 12 cifre. Il codice di recupero resta lo stesso.','Salva il PIN'],reset:['Scegli un nuovo PIN','Da 4 a 12 cifre. I dati non sono stati toccati.','Salva il PIN'],enter:['Accesso amministratore','Inserisci il PIN per vedere l’elenco e per caricare, aggiungere o modificare i dati.','Entra'],recover:['Recupera il PIN','Scrivi il codice di recupero che hai conservato. I dati non verranno cancellati.','Continua'],code:['Codice di recupero','Se dimentichi il PIN, questo codice ti permette di sceglierne uno nuovo senza perdere i dati. Conservalo fuori da questo telefono: non verrà più mostrato.','L’ho conservato']}[m]||['','',''];
  document.body.classList.toggle('adm',!m);$('lock').hidden=!m;$('lh').textContent=T[0];$('lp').textContent=T[1];$('lok').textContent=T[2];
  $('l1').hidden=!np&&m!=='enter';$('l2').hidden=!np;$('l3').hidden=m!=='recover';$('code').hidden=$('cpy').hidden=m!=='code';$('code').textContent=m==='code'?code:'';
  $('lno').hidden=!(m==='change'||m==='recover'||m==='code'&&adm);$('lost').hidden=m!=='enter';$('nuke').hidden=m!=='recover';$('lerr').textContent='';$('pin').value=$('pin2').value=$('rec').value=''}
@@ -285,11 +289,11 @@ let la=0;$('nuke').onclick=async()=>{const b=$('nuke');if(!la){$('lerr').textCon
 let hid=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)hid=Date.now();else if(adm&&!mode&&hid&&Date.now()-hid>300000&&!$('dlg').open){lock();if(view==='importa')view='oggi';draw()}});
 // registro delle modifiche
 const LF={c:'cognome',n:'nome',r:'nome in religione',k:'categoria',b:'nascita',o:'ordinazione',v:'professione solenne',l:'comunità',x:'stato',m:'morte'};
-const show=(p,k)=>k==='k'?K[p.k]:k==='x'?(p.x?'defunto':'vivente'):'bovm'.includes(k)?fd(p[k])||'vuoto':p[k]||'vuoto';
+const show=(p,k)=>k==='k'?cat(p):k==='x'?(p.x?'defunto':'vivente'):'bovm'.includes(k)?fd(p[k])||'vuoto':p[k]||'vuoto';
 function entry(add,del,text){const A=add[0],D=del[0];
  if(add.length===1&&del.length===1&&A.id===D.id){const d=Object.keys(LF).filter(k=>show(A,k)!==show(D,k)).map(k=>`${LF[k]}: ${show(D,k)} → ${show(A,k)}`);return d.length?{a:'Modificato',w:name(A),d:d.join('; ')}:null}
- if(add.length===1&&!del.length)return{a:'Aggiunto',w:name(A),d:[K[A.k],fd(A.b),A.l].filter(Boolean).join(' · ')};
- if(del.length===1&&!add.length)return{a:'Eliminato',w:name(D),d:[K[D.k],fd(D.b),D.l].filter(Boolean).join(' · ')};
+ if(add.length===1&&!del.length)return{a:'Aggiunto',w:name(A),d:[cat(A),fd(A.b),A.l].filter(Boolean).join(' · ')};
+ if(del.length===1&&!add.length)return{a:'Eliminato',w:name(D),d:[cat(D),fd(D.b),D.l].filter(Boolean).join(' · ')};
  return{a:text,d:del.length?`sostituite ${del.length} persone`:''}}
 const push=(old,e)=>({log:[{...e,t:Date.now()},...(old?.log||[])].slice(0,2000)});
 async function addLog(e){if(db)await db.put([['log',push(await db.get('log'),e)]])}
