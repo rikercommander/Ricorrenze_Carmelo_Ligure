@@ -134,12 +134,12 @@ const same=(b,t)=>{if(!b?.m)return false;const m=t.getMonth()+1,d=t.getDate();re
 const occ=t=>people.flatMap(p=>(p.x?[['x',p.m]]:p.k==='s'?[['b',p.b]]:[['b',p.b],['o',p.o],['v',p.v]]).filter(e=>same(e[1],t)).map(e=>({p,e:e[0],n:e[1].y?t.getFullYear()-e[1].y:0,d:e[1]})));
 const byName=(a,b)=>'bovx'.indexOf(a.e)-'bovx'.indexOf(b.e)||name(a.p).localeCompare(name(b.p),'it');
 const jub=o=>(o.e==='o'||o.e==='v')&&[25,50,60,70,75].includes(o.n);
-const lab=o=>({b:'compleanno',o:'di sacerdozio',v:'di professione solenne',x:'dalla nascita al cielo'})[o.e];
-function li(o,t,nolab){const p=o.p,x=[sub(p),o.d.m===2&&o.d.d===29&&t.getDate()===28?'ricorre il 29 febbraio':'',p.x?[p.b?.y,p.m?.y].filter(Boolean).join(' – '):''].filter(Boolean).join(' · ');
- return`<li><div><strong>${nm(p)}</strong><span class="mut">${E(x)}</span></div><span class="age">${o.n>0?`<b>${o.n}</b> ${o.n===1?'anno':'anni'}${nolab?'':'<br>'}`:''}${nolab?'':lab(o)}${jub(o)?'<br><span class="jub">Giubileo</span>':''}</span></li>`}
-function group(l,t,title,nolab){return l.length?(title?`<h3>${title}</h3>`:'')+`<ul>${l.map(o=>li(o,t,nolab)).join('')}</ul>`:''}
-function col(title,l,t,rel){const v=l.filter(o=>!o.p.x),x=l.filter(o=>o.p.x);
- return`<div><h2 class="${rel?'rel':'sec'}">${title}</h2>${!l.length?'<p class="none">Nessuna ricorrenza.</p>':rel?group(v.filter(o=>o.p.k==='m'),t,'Suore')+group(v.filter(o=>o.p.k==='p'),t,'Padri e frati'):group(v,t)}${group(x,t,'Nascita al cielo',true)}</div>`}
+const lab=o=>({b:'compleanno',o:'di sacerdozio',v:'di professione solenne',x:'nascita al cielo'})[o.e];
+function li(o,t){const p=o.p,x=[sub(p),o.d.m===2&&o.d.d===29&&t.getDate()===28?'ricorre il 29 febbraio':'',p.x?[p.b?.y,p.m?.y].filter(Boolean).join(' – '):''].filter(Boolean).join(' · ');
+ return`<li><div><strong>${nm(p)}</strong><span class="mut">${E(x)}</span></div><span class="age">${o.n>0?`<b>${o.n}</b> ${o.n===1?'anno':'anni'}<br>`:''}${lab(o)}${jub(o)?'<br><span class="jub">Giubileo</span>':''}</span></li>`}
+function group(l,t,title){return l.length?(title?`<h3>${title}</h3>`:'')+`<ul>${l.map(o=>li(o,t)).join('')}</ul>`:''}
+function col(title,l,t,rel){
+ return`<div><h2 class="${rel?'rel':'sec'}">${title}</h2>${!l.length?'<p class="none">Nessuna ricorrenza.</p>':rel?group(l.filter(o=>o.p.k==='m'),t,'Suore')+group(l.filter(o=>o.p.k==='p'),t,'Padri e frati'):group(l,t)}</div>`}
 function draw(){
  // l'elenco è riservato all'amministratore
  if(!adm){if(view==='elenco')view='oggi';$('elist').innerHTML=$('cnt').textContent=$('q').value=''}
